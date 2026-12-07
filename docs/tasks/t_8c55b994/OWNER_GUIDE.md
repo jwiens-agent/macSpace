@@ -5,7 +5,7 @@
 
 ## Run it
     swift test --filter WindowMatcherTests   # 9 tests pass
-    swift test                               # whole suite
+    swift test                               # whole suite: 101 tests pass
 
 ## Manual checks
 1. Run the filter command above: expect "Executed 9 tests, with 0 failures".
@@ -17,3 +17,6 @@
 
 ## Limits
 Not wired into restore yet (T8 does that). Written without a local Swift compiler, so CI is the first compile.
+
+## CI evidence
+`ci` run 47913987068 (macos-15) green on the code commit: format lint passed, `WindowMatcherTests` Executed 9 tests, 0 failures; full suite Executed 101 tests, 0 failures. Later pushes only touch docs/tasks/.

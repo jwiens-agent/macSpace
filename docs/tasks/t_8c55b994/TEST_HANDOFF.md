@@ -8,7 +8,7 @@ Sandbox has no Swift; CI (`ci` job, macos-15) is authoritative.
 
 ## Run
     swift test --filter WindowMatcherTests      # expect 9 tests, 0 failures
-    swift test                                  # full suite; expect all green (T6 adds 9 to main's count)
+    swift test                                  # full suite; expect 101 tests, 0 failures (CI run 47913987068)
     swift format lint --strict --recursive Package.swift Sources Tests   # expect no output
 
 ## Test cases (all in Tests/MacSpaceCoreTests/WindowMatcherTests.swift)
