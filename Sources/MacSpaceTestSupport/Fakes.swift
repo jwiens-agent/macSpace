@@ -326,6 +326,11 @@ public final class FakeWorkspace: WorkspaceProviding {
     public struct HiddenCall: Equatable {
         public var pid: Int32
         public var hidden: Bool
+
+        public init(pid: Int32, hidden: Bool) {
+            self.pid = pid
+            self.hidden = hidden
+        }
     }
 
     private let windowSystem: FakeWindowSystem
