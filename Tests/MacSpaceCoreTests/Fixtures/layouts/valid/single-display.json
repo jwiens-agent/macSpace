@@ -1,0 +1,54 @@
+{
+  "apps": [
+    {
+      "bundleId": "com.apple.finder",
+      "bundlePath": "/System/Library/CoreServices/Finder.app",
+      "hidden": false,
+      "name": "Finder",
+      "windows": [
+        {
+          "displayId": "37D8A0B1-0000-4000-8000-000000000001",
+          "frame": {
+            "height": 500,
+            "width": 900,
+            "x": 50,
+            "y": 60
+          },
+          "fullScreen": false,
+          "minimized": false,
+          "order": 0,
+          "relativeFrame": {
+            "height": 500,
+            "width": 900,
+            "x": 50,
+            "y": 60
+          },
+          "title": "Documents"
+        }
+      ]
+    }
+  ],
+  "capturedAt": "2026-12-07T16:15:02Z",
+  "displays": [
+    {
+      "frame": {
+        "height": 982,
+        "width": 1512,
+        "x": 0,
+        "y": 0
+      },
+      "id": "37D8A0B1-0000-4000-8000-000000000001",
+      "isMain": true,
+      "name": "Built-in Retina Display",
+      "scale": 2,
+      "visibleFrame": {
+        "height": 945,
+        "width": 1512,
+        "x": 0,
+        "y": 37
+      }
+    }
+  ],
+  "macspaceVersion": "0.1.0",
+  "schemaVersion": 1
+}
