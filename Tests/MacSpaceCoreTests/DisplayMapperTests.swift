@@ -102,8 +102,14 @@ final class DisplayMapperTests: XCTestCase {
         //   y' = 25 + (138 - 38) * 1.2 = 145
         //   w' = 800 * 1.2 = 960
         //   h' = 450 * 1.2 = 540
-        let saved = display("gone", frame: rect(0, 0, 1600, 938), visible: rect(0, 38, 1600, 900))
-        let main = display("m", isMain: true, frame: rect(0, 0, 1920, 1105), visible: rect(10, 25, 1920, 1080))
+        let saved = display("gone", name: "Old", frame: rect(0, 0, 1600, 938), visible: rect(0, 38, 1600, 900))
+        let main = display(
+            "m",
+            name: "New",
+            isMain: true,
+            frame: rect(0, 0, 1920, 1105),
+            visible: rect(10, 25, 1920, 1080)
+        )
         let mapping = DisplayMapper.target(for: saved, among: [main])
         XCTAssertEqual(mapping.reason, .mainFallback)
         let result = DisplayMapper.mapFrame(rect(100, 138, 800, 450), from: saved, to: mapping.target)
