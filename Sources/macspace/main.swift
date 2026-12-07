@@ -1,5 +1,6 @@
 import Foundation
 import MacSpaceCLI
+import MacSpaceCore
 
 final class StandardStream: TextOutput {
     private let handle: FileHandle
@@ -13,5 +14,15 @@ final class StandardStream: TextOutput {
     }
 }
 
-let environment = CLIEnvironment(stdout: StandardStream(.standardOutput), stderr: StandardStream(.standardError))
+// T13 replaces `.unavailable` with the live services.
+let layoutsDirectory = LayoutStore.defaultDirectory(
+    environment: ProcessInfo.processInfo.environment,
+    homeDirectory: FileManager.default.homeDirectoryForCurrentUser
+)
+let environment = CLIEnvironment(
+    services: .unavailable,
+    store: LayoutStore(directory: layoutsDirectory),
+    stdout: StandardStream(.standardOutput),
+    stderr: StandardStream(.standardError)
+)
 exit(CLIRunner.run(Array(CommandLine.arguments.dropFirst()), env: environment))
