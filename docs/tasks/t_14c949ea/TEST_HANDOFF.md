@@ -15,7 +15,7 @@ grep -E "RestoreExecutorTests.*(passed|failed)" /tmp/ci.log
 grep -E "Executed [0-9]+ tests" /tmp/ci.log | tail -1     # expect: Executed 221 tests, with 0 failures
 ```
 
-The commits after e73bea5 are docs only (`docs/tasks/**`), and `ci.yml` has `paths-ignore: docs/**`, so no new run starts for them. Check with `git diff --name-only e73bea5 HEAD`; it must list only `docs/tasks/t_14c949ea/` files.
+Docs-only commits follow e73bea5; run 47935176889 on head c461192 (the docs commit) is also green. Check with `git diff --name-only e73bea5 HEAD`: only `docs/tasks/t_14c949ea/` files.
 
 On a Mac with Xcode: `swift test --filter RestoreExecutorTests` (expect 23 tests, 0 failures) and `swift test` (expect 221).
 
