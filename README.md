@@ -32,6 +32,8 @@ Check the install with `macspace --version`.
 ## Commands
 
 ```sh
+macspace save <name> [--force]                      # save the current windows as a layout
+macspace restore <name> [--dry-run] [--timeout <s>] # put the windows back as a layout describes
 macspace list                # name, captured time, app and window counts of every saved layout
 macspace show <name>         # displays, apps and windows of one layout
 macspace delete <name>       # delete one layout
@@ -40,6 +42,11 @@ macspace --help              # also: macspace <command> --help
 macspace --version
 ```
 
+- `save <name>` records the displays, the running apps and their windows (position, size, display, minimized, full screen, front-to-back order) and prints `Saved layout '<name>': A apps, W windows, D displays → <path>`. It needs Accessibility (exit 2). If the layout exists it stops with exit 1 and a hint; `--force` overwrites it. A snapshot that would not pass layout validation is reported as an error and nothing is written.
+- `restore <name>` needs Accessibility (exit 2) and a readable layout (exit 3). It launches saved apps that are not running, waits for their windows, then moves each window to its saved frame, applies minimized, full-screen and hidden state, and restores the front-to-back order. It prints a summary and exits 0, or 4 if an app was not found, a window could not be matched or placed, or an operation failed.
+  - `--dry-run` prints the plan (display mapping, each app's status, the numbered action list) and changes nothing: no launch, no window change. It exits 0. The real `restore` carries out exactly the planned actions.
+  - `--timeout <seconds>` (a number above 0, default 20) is how long to wait for launched apps to show their windows. Anything else is a usage error (exit 1).
+- Until the live system layer exists (tasks T13 and T14), `save` and `restore` run against a placeholder that reports Accessibility as not granted, so on a real Mac they print the Accessibility message and exit 2. The commands are fully exercised by the tests, which use fakes.
 - `list` prints `No layouts saved.` for an empty store and shows a damaged or too-new file as `(invalid: <reason>)`.
 - `doctor` checks Accessibility (needed to read and move windows), says Screen Recording is not required, and prints the Automation state for System Events (needed only for exported scripts and `--contents`). The permissions belong to the terminal app you run macspace from, not to `macspace`.
 - Layouts are JSON files in `~/Library/Application Support/macSpace/layouts`. Setting `MACSPACE_LAYOUTS_DIR` uses another directory (a testing aid).

@@ -65,16 +65,6 @@ final class CLIFrameworkTests: XCTestCase {
         }
     }
 
-    func testStubCommandsExitOneAndSayNotImplementedOnStderr() throws {
-        let harness = try CLIHarness()
-        for arguments in [["save", "x"], ["restore", "x"]] {
-            let result = harness.run(arguments)
-            XCTAssertEqual(result.code, 1, arguments.joined(separator: " "))
-            XCTAssertEqual(result.out, "")
-            XCTAssertTrue(result.err.contains("not implemented yet"))
-        }
-    }
-
     // MARK: exit-code mapping (each code through the runner's error handling)
 
     private func report(_ error: Error) throws -> CLIResult {
