@@ -513,11 +513,13 @@ final class RestoreExecutorTests: XCTestCase {
         let expected = plan(layout, sys)
         let result = RestoreExecutor(services: sys.services).run(layout: layout, timeout: 5)
         XCTAssertEqual(result.report.exitCode, 0)
-        guard case .place(_, let wanted)? = expected.actions.first(where: {
-            if case .place = $0 { return true } else { return false }
-        }) else { return XCTFail("no place action") }
-        XCTAssertEqual(try frame(sys, m), wanted)
-        XCTAssertTrue(layout.displays[0].visibleFrame.intersection(wanted) == wanted, "fully on the connected display")
+        let wanted = expected.actions.compactMap { action -> Rect? in
+            if case .place(_, let frame) = action { return frame }
+            return nil
+        }
+        XCTAssertEqual(wanted.count, 1)
+        XCTAssertEqual(try frame(sys, m), wanted[0])
+        XCTAssertEqual(layout.displays[0].visibleFrame.intersection(wanted[0]), wanted[0], "fully on screen")
     }
 
     func testExtraLiveWindowsAreNeverTouched() throws {
