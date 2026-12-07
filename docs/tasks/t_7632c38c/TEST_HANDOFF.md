@@ -14,7 +14,7 @@ swift format lint --strict -r Sources Tests
 
 ## Expected counts at the final head
 
-- Full suite: **257 tests executed, 1 skipped, 0 failures** (225 before T11, +32 new; the one skip already existed on main).
+- Full suite: **257 tests executed, 0 failures** on macos-15 CI (225 before T11, +32 new). On Linux the same suite shows 257 executed with 1 macOS-only test skipped.
 - `SaveCommandTests`: **11**, `RestoreCommandTests`: **21**.
 - `CLIFrameworkTests.testStubCommandsExitOneAndSayNotImplementedOnStderr` still runs, but now only for `export`
   (the one allowed change to that file: `save` and `restore` are no longer stubs).
@@ -76,4 +76,4 @@ testSaveThenRestoreAgainstTheSameStateExitsZeroAndPlacesEveryWindowAtItsSavedFra
 - The helpers `CommandSupport.permissionFailure` / `requireAccessibility` live in `SaveCommand.swift` as an extension (CommandSupport.swift is outside this task's files).
 
 ## Full suite
-`swift test` -> `Executed 257 tests, with 1 test skipped and 0 failures`.
+`swift test` -> `Executed 257 tests, with 0 failures` (CI run 47943491858 on 093ee03).
