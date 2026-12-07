@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+  workflow_dispatch:
+
+concurrency:
+  group: "ci-${{ github.event.pull_request.number || github.ref }}"
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: macos-15
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Print toolchain
+        id: toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+          echo "hash=$(swift --version 2>&1 | shasum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: .build
+          key: ${{ runner.os }}-spm-${{ hashFiles('Package.resolved') }}-${{ steps.toolchain.outputs.hash }}
+          restore-keys: |
+            ${{ runner.os }}-spm-${{ hashFiles('Package.resolved') }}-
+            ${{ runner.os }}-spm-
+
+      - name: Lint
+        run: swift format lint --strict --recursive Package.swift Sources Tests
+
+      - name: Core purity (no AppKit, Cocoa, ApplicationServices, CoreGraphics or Carbon outside MacSpaceSystem)
+        run: |
+          if grep -rEn '^[[:space:]]*import[[:space:]]+(AppKit|Cocoa|ApplicationServices|CoreGraphics|Carbon)' \
+            Sources/MacSpaceCore Sources/MacSpaceCLI Sources/MacSpaceTestSupport; then
+            echo "::error::Forbidden import found in Core, CLI or TestSupport"
+            exit 1
+          fi
+          echo "Purity check passed"
+
+      - name: Build (fail on warnings in our code)
+        run: |
+          swift build --build-tests 2>&1 | tee build.log
+          if grep -E "^$GITHUB_WORKSPACE/(Sources|Tests)/.*: warning:" build.log; then
+            echo "::error::Compiler warnings in Sources or Tests"
+            exit 1
+          fi
+          echo "No warnings in Sources or Tests"
+
+      - name: Test
+        run: swift test --skip-build
+
+      - name: Install smoke
+        run: |
+          make install PREFIX="$RUNNER_TEMP/inst"
+          "$RUNNER_TEMP/inst/bin/macspace" --version
