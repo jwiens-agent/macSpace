@@ -113,8 +113,8 @@ final class RestoreExecutorTests: XCTestCase {
     }
 
     private func expectedHiddenCalls(_ actions: [PlannedAction]) -> [FakeWorkspace.HiddenCall] {
-        actions.compactMap {
-            switch $0 {
+        actions.compactMap { action -> FakeWorkspace.HiddenCall? in
+            switch action {
             case .hide(let app): return app.pid.map { FakeWorkspace.HiddenCall(pid: $0, hidden: true) }
             case .unhide(let app): return app.pid.map { FakeWorkspace.HiddenCall(pid: $0, hidden: false) }
             default: return nil
@@ -622,12 +622,15 @@ final class RestoreExecutorTests: XCTestCase {
     }
 }
 
+// `WindowRef` is also a Carbon type name, so the module-qualified type is named once here.
+private typealias SysWindowRef = MacSpaceCore.WindowRef
+
 /// Wraps a `FakeWindowSystem` so that a full-screen change shows up in `windows(of:)` only after `hiddenPolls`
 /// reads, as a real animation does.
 private final class SlowFullScreen: WindowSystem {
     private let inner: FakeWindowSystem
     private let hiddenPolls: Int
-    private var pending: [WindowRef: (value: Bool, left: Int)] = [:]
+    private var pending: [SysWindowRef: (value: Bool, left: Int)] = [:]
 
     init(_ inner: FakeWindowSystem, hiddenPolls: Int) {
         self.inner = inner
@@ -655,15 +658,15 @@ private final class SlowFullScreen: WindowSystem {
     }
 
     func frontToBackFrames() -> [ZOrderEntry] { inner.frontToBackFrames() }
-    func frame(of window: WindowRef) throws -> Rect { try inner.frame(of: window) }
-    func setPosition(_ window: WindowRef, x: Double, y: Double) throws { try inner.setPosition(window, x: x, y: y) }
-    func setSize(_ window: WindowRef, width: Double, height: Double) throws {
+    func frame(of window: SysWindowRef) throws -> Rect { try inner.frame(of: window) }
+    func setPosition(_ window: SysWindowRef, x: Double, y: Double) throws { try inner.setPosition(window, x: x, y: y) }
+    func setSize(_ window: SysWindowRef, width: Double, height: Double) throws {
         try inner.setSize(window, width: width, height: height)
     }
-    func setMinimized(_ window: WindowRef, _ value: Bool) throws { try inner.setMinimized(window, value) }
-    func setFullScreen(_ window: WindowRef, _ value: Bool) throws {
+    func setMinimized(_ window: SysWindowRef, _ value: Bool) throws { try inner.setMinimized(window, value) }
+    func setFullScreen(_ window: SysWindowRef, _ value: Bool) throws {
         try inner.setFullScreen(window, value)
         pending[window] = (value, hiddenPolls)
     }
-    func raise(_ window: WindowRef) throws { try inner.raise(window) }
+    func raise(_ window: SysWindowRef) throws { try inner.raise(window) }
 }
