@@ -77,6 +77,8 @@ private final class Run {
     var warnings: [String] = []
     /// Which app each live window belongs to, from the last read.
     var pidOfWindow: [WindowRef: Int32] = [:]
+    /// Window-list read errors of the last `makePlan`. Only the executed plan counts, so each plan replaces them.
+    var readIssues: [RestoreIssue] = []
 
     init(services: SystemServices) {
         self.services = services
@@ -88,6 +90,7 @@ private final class Run {
         let running = services.workspace.runningApps()
         var live: [Int32: [LiveWindow]] = [:]
         pidOfWindow = [:]
+        readIssues = []
         for app in running where app.isRegular && isInLayout(app, layout) {
             do {
                 let windows = try services.windows.windows(of: app.pid)
@@ -95,6 +98,10 @@ private final class Run {
                 for w in windows { pidOfWindow[w.ref] = app.pid }
             } catch {
                 notePermission(error, "list windows of \(app.name)")
+                if savedWindowCount(app, layout) > 0 {
+                    let issue = RestoreIssue(app: app.name, detail: "could not read windows: \(Self.describe(error))")
+                    if !readIssues.contains(issue) { readIssues.append(issue) }
+                }
             }
         }
         return RestorePlanner.plan(
@@ -112,6 +119,13 @@ private final class Run {
             (saved.bundleId != nil && saved.bundleId == app.bundleId)
                 || (saved.bundlePath != nil && saved.bundlePath == app.bundlePath)
         }
+    }
+
+    private func savedWindowCount(_ app: RunningApp, _ layout: Layout) -> Int {
+        layout.apps.filter { saved in
+            (saved.bundleId != nil && saved.bundleId == app.bundleId)
+                || (saved.bundlePath != nil && saved.bundlePath == app.bundlePath)
+        }.reduce(0) { $0 + $1.windows.count }
     }
 
     func standardWindowCount(pid: Int32) -> Int {
@@ -221,15 +235,28 @@ private final class Run {
         guard let pid = pidOfWindow[w.ref] else { return }
         let clock = services.clock
         let deadline = clock.now() + RestoreExecutor.fullScreenTimeout
+        var lastReadError: Error?
         func reached() -> Bool {
-            let list = (try? services.windows.windows(of: pid)) ?? []
-            return list.first(where: { $0.ref == w.ref })?.fullScreen == value
+            do {
+                let list = try services.windows.windows(of: pid)
+                lastReadError = nil
+                return list.first(where: { $0.ref == w.ref })?.fullScreen == value
+            } catch {
+                lastReadError = error
+                return false
+            }
         }
         while !reached() {
             let remaining = deadline - clock.now()
             if remaining <= 0 {
-                failures.append(
-                    RestoreIssue(app: w.app, title: w.title, detail: "\(name) did not take effect within 2 seconds"))
+                if let error = lastReadError {
+                    let named = "\(name) not confirmed: could not read windows: \(Self.describe(error))"
+                    let issue = RestoreIssue(app: w.app, title: w.title, detail: named)
+                    failure(issue, error, op: "read windows for \(name)")
+                } else {
+                    let detail = "\(name) did not take effect within 2 seconds"
+                    failures.append(RestoreIssue(app: w.app, title: w.title, detail: detail))
+                }
                 return
             }
             clock.sleep(min(RestoreExecutor.pollInterval, remaining))
@@ -287,7 +314,7 @@ private final class Run {
             total: total,
             unmatched: unmatched,
             notPlaced: notPlaced,
-            failures: failures,
+            failures: readIssues + failures,
             appsNotFound: notFound,
             permissionProblems: permissionProblems,
             warnings: warnings

@@ -495,6 +495,84 @@ final class RestoreExecutorTests: XCTestCase {
         XCTAssertEqual(result.report.exitCode, 4)
     }
 
+    // MARK: Window-list read errors
+
+    func testReadErrorOnRunningAppIsAFailureNamingTheError() throws {  // (a)
+        let layout = B.singleDisplay().app("Mail", bundleId: "test.Mail", windows: [win("M")]).build()
+        let sys = makeSystem(layout)
+        start(sys, "Mail", pid: 5, windows: [live(sys, "M")])
+        sys.windows.windowListErrors[5] = .operationFailed("cannot complete")
+
+        let result = RestoreExecutor(services: sys.services).run(layout: layout, timeout: 5)
+
+        let expected = RestoreIssue(app: "Mail", detail: "could not read windows: cannot complete")
+        XCTAssertEqual(result.report.failures, [expected])
+        XCTAssertTrue(result.report.permissionProblems.isEmpty)
+        XCTAssertEqual(result.report.exitCode, 4)
+    }
+
+    func testPermissionDeniedReadIsAlsoAPermissionProblem() throws {  // (b)
+        let layout = B.singleDisplay().app("Mail", bundleId: "test.Mail", windows: [win("M")]).build()
+        let sys = makeSystem(layout)
+        start(sys, "Mail", pid: 5, windows: [live(sys, "M")])
+        sys.windows.windowListErrors[5] = .permissionDenied
+
+        let result = RestoreExecutor(services: sys.services).run(layout: layout, timeout: 5)
+
+        let expected = RestoreIssue(app: "Mail", detail: "could not read windows: permission denied")
+        XCTAssertEqual(result.report.failures, [expected])
+        XCTAssertEqual(
+            result.report.permissionProblems, ["list windows of Mail: permission denied (check Accessibility)"])
+        XCTAssertEqual(result.report.exitCode, 4)
+    }
+
+    func testReadErrorBeforeLaunchThatClearsAfterReplanLeavesNoIssue() throws {  // (c)
+        let layout = B.singleDisplay()
+            .app("Mail", bundleId: "test.Mail", windows: [win("M")])
+            .app("Notes", bundleId: "test.Notes", windows: [win("N")])
+            .build()
+        let sys = FakeSystem(displays: layout.displays, launchDelaySleeps: 1)
+        start(sys, "Mail", pid: 5, windows: [live(sys, "M")])
+        install(sys, "Notes", windows: [live(sys, "N")])
+        sys.windows.windowListErrors[5] = .operationFailed("busy")
+        // The error is gone once time has passed (the launch wait sleeps), so the second read works.
+        sys.clock.onSleep.append { sys.windows.windowListErrors = [:] }
+
+        let result = RestoreExecutor(services: sys.services).run(layout: layout, timeout: 5)
+
+        XCTAssertGreaterThan(sys.clock.sleepCount, 0)
+        XCTAssertTrue(result.report.failures.isEmpty)
+        XCTAssertTrue(result.report.unmatched.isEmpty)
+        XCTAssertEqual(result.report.placed, 2)
+        XCTAssertEqual(result.report.exitCode, 0)
+    }
+
+    func testFullScreenVerificationReadErrorIsNamedAndListedAsPermissionProblem() throws {  // (d)
+        let layout = B.singleDisplay()
+            .app("Mail", bundleId: "test.Mail", windows: [win("M", x: 0, y: 37, w: 1512, h: 945, fullScreen: true)])
+            .build()
+        let sys = makeSystem(layout)
+        start(sys, "Mail", pid: 5, windows: [live(sys, "M")])
+        let wrapped = SlowFullScreen(sys.windows, hiddenPolls: 0)
+        wrapped.failReadsAfterFullScreenWrite = .permissionDenied
+
+        let result = RestoreExecutor(services: wrapped.services(sys)).run(layout: layout, timeout: 5)
+
+        XCTAssertEqual(sys.clock.time, 2.0, "keeps polling until the deadline")
+        XCTAssertEqual(sys.clock.sleepCount, 8)
+        XCTAssertEqual(
+            result.report.failures,
+            [
+                RestoreIssue(
+                    app: "Mail", title: "M",
+                    detail: "enter full screen not confirmed: could not read windows: permission denied")
+            ])
+        XCTAssertEqual(
+            result.report.permissionProblems,
+            ["read windows for enter full screen Mail \"M\": permission denied (check Accessibility)"])
+        XCTAssertEqual(result.report.exitCode, 4)
+    }
+
     // MARK: Display mapping and extra windows
 
     func testWindowsOfAMissingDisplayAreMovedOntoTheConnectedOne() throws {
@@ -643,7 +721,12 @@ private final class SlowFullScreen: WindowSystem {
             clock: sys.clock)
     }
 
+    /// When set, every read after a full-screen write throws this.
+    var failReadsAfterFullScreenWrite: SystemError?
+    private var fullScreenWritten = false
+
     func windows(of pid: Int32) throws -> [LiveWindow] {
+        if fullScreenWritten, let error = failReadsAfterFullScreenWrite { throw error }
         var list = try inner.windows(of: pid)
         for i in list.indices {
             guard let p = pending[list[i].ref] else { continue }
@@ -666,6 +749,7 @@ private final class SlowFullScreen: WindowSystem {
     func setMinimized(_ window: SysWindowRef, _ value: Bool) throws { try inner.setMinimized(window, value) }
     func setFullScreen(_ window: SysWindowRef, _ value: Bool) throws {
         try inner.setFullScreen(window, value)
+        fullScreenWritten = true
         pending[window] = (value, hiddenPolls)
     }
     func raise(_ window: SysWindowRef) throws { try inner.raise(window) }
