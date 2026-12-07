@@ -1,0 +1,73 @@
+{
+  "apps": [
+    {
+      "bundleId": "com.example.hostile",
+      "bundlePath": "/Applications/It's \"odd\" $dir/App.app",
+      "hidden": false,
+      "name": "App \"Q\" \\ $ ` ' 🚀",
+      "windows": [
+        {
+          "displayId": "37D8A0B1-0000-4000-8000-000000000001",
+          "frame": {
+            "height": 400,
+            "width": 500,
+            "x": 10,
+            "y": 50
+          },
+          "fullScreen": false,
+          "minimized": false,
+          "order": 0,
+          "relativeFrame": {
+            "height": 400,
+            "width": 500,
+            "x": 10,
+            "y": 50
+          },
+          "title": "He said \"hi\" \\ back\\slash $HOME `date` 'single' $(rm -rf /)\nnew\tline 😀 é中"
+        },
+        {
+          "displayId": "37D8A0B1-0000-4000-8000-000000000001",
+          "frame": {
+            "height": 400,
+            "width": 500,
+            "x": 20,
+            "y": 60
+          },
+          "fullScreen": false,
+          "minimized": false,
+          "order": 1,
+          "relativeFrame": {
+            "height": 400,
+            "width": 500,
+            "x": 20,
+            "y": 60
+          },
+          "title": "line1\nline2\r\nline3"
+        }
+      ]
+    }
+  ],
+  "capturedAt": "2026-12-07T16:15:02Z",
+  "displays": [
+    {
+      "frame": {
+        "height": 982,
+        "width": 1512,
+        "x": 0,
+        "y": 0
+      },
+      "id": "37D8A0B1-0000-4000-8000-000000000001",
+      "isMain": true,
+      "name": "Disp \"quoted\" \\ $x `y` 'z' 🖥",
+      "scale": 2,
+      "visibleFrame": {
+        "height": 945,
+        "width": 1512,
+        "x": 0,
+        "y": 37
+      }
+    }
+  ],
+  "macspaceVersion": "0.1.0",
+  "schemaVersion": 1
+}

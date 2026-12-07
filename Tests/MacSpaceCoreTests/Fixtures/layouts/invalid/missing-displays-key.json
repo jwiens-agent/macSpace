@@ -1,0 +1,107 @@
+{
+  "apps": [
+    {
+      "bundleId": "com.apple.Safari",
+      "bundlePath": "/Applications/Safari.app",
+      "hidden": false,
+      "name": "Safari",
+      "windows": [
+        {
+          "displayId": "9A1F0C2E-0000-4000-8000-000000000002",
+          "frame": {
+            "height": 1400.25,
+            "width": 1280.5,
+            "x": 1512,
+            "y": -200
+          },
+          "fullScreen": false,
+          "minimized": false,
+          "order": 0,
+          "relativeFrame": {
+            "height": 1400.25,
+            "width": 1280.5,
+            "x": 0,
+            "y": 0
+          },
+          "title": "Apple"
+        }
+      ]
+    },
+    {
+      "bundleId": "com.apple.Terminal",
+      "bundlePath": "/System/Applications/Utilities/Terminal.app",
+      "hidden": false,
+      "name": "Terminal",
+      "windows": [
+        {
+          "displayId": "37D8A0B1-0000-4000-8000-000000000001",
+          "frame": {
+            "height": 600,
+            "width": 800,
+            "x": 100,
+            "y": 80
+          },
+          "fullScreen": false,
+          "minimized": false,
+          "order": 1,
+          "relativeFrame": {
+            "height": 600,
+            "width": 800,
+            "x": 100,
+            "y": 80
+          },
+          "title": "zsh"
+        },
+        {
+          "displayId": "37D8A0B1-0000-4000-8000-000000000001",
+          "frame": {
+            "height": 600,
+            "width": 800,
+            "x": 140.75,
+            "y": 120.5
+          },
+          "fullScreen": false,
+          "minimized": false,
+          "order": 2,
+          "relativeFrame": {
+            "height": 600,
+            "width": 800,
+            "x": 140.75,
+            "y": 120.5
+          },
+          "title": "vim"
+        }
+      ]
+    },
+    {
+      "bundleId": "com.apple.Notes",
+      "bundlePath": "/System/Applications/Notes.app",
+      "hidden": false,
+      "name": "Notes",
+      "windows": [
+        {
+          "displayId": "9A1F0C2E-0000-4000-8000-000000000002",
+          "frame": {
+            "height": 900,
+            "width": 700,
+            "x": 2900,
+            "y": 100
+          },
+          "fullScreen": false,
+          "minimized": false,
+          "order": 3,
+          "relativeFrame": {
+            "height": 900,
+            "width": 700,
+            "x": 1388,
+            "y": 300
+          },
+          "title": "Shopping"
+        }
+      ]
+    }
+  ],
+  "capturedAt": "2026-12-07T16:15:02Z",
+  "macspaceVersion": "0.1.0",
+  "schemaVersion": 1
+}

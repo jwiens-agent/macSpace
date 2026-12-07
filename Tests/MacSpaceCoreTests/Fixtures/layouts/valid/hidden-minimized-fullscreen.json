@@ -1,0 +1,125 @@
+{
+  "apps": [
+    {
+      "bundleId": "com.apple.mail",
+      "bundlePath": "/System/Applications/Mail.app",
+      "hidden": false,
+      "name": "Mail",
+      "windows": [
+        {
+          "displayId": "37D8A0B1-0000-4000-8000-000000000001",
+          "frame": {
+            "height": 945,
+            "width": 1512,
+            "x": 0,
+            "y": 37
+          },
+          "fullScreen": true,
+          "minimized": false,
+          "order": 0,
+          "relativeFrame": {
+            "height": 945,
+            "width": 1512,
+            "x": 0,
+            "y": 37
+          },
+          "title": "Inbox"
+        }
+      ]
+    },
+    {
+      "bundleId": "com.apple.Music",
+      "bundlePath": "/System/Applications/Music.app",
+      "hidden": true,
+      "name": "Music",
+      "windows": [
+        {
+          "displayId": "37D8A0B1-0000-4000-8000-000000000001",
+          "frame": {
+            "height": 400,
+            "width": 600,
+            "x": 200,
+            "y": 200
+          },
+          "fullScreen": false,
+          "minimized": true,
+          "order": 1,
+          "relativeFrame": {
+            "height": 400,
+            "width": 600,
+            "x": 200,
+            "y": 200
+          },
+          "title": "Library"
+        }
+      ]
+    },
+    {
+      "bundlePath": "/System/Applications/Preview.app",
+      "hidden": false,
+      "name": "Preview",
+      "windows": [
+        {
+          "displayId": "9A1F0C2E-0000-4000-8000-000000000002",
+          "frame": {
+            "height": 1000,
+            "width": 900,
+            "x": 1600,
+            "y": -100
+          },
+          "fullScreen": false,
+          "minimized": false,
+          "order": 2,
+          "relativeFrame": {
+            "height": 1000,
+            "width": 900,
+            "x": 88,
+            "y": 100
+          },
+          "title": "doc.pdf"
+        }
+      ]
+    }
+  ],
+  "capturedAt": "2026-12-07T16:15:02Z",
+  "displays": [
+    {
+      "frame": {
+        "height": 982,
+        "width": 1512,
+        "x": 0,
+        "y": 0
+      },
+      "id": "37D8A0B1-0000-4000-8000-000000000001",
+      "isMain": true,
+      "name": "Built-in Retina Display",
+      "scale": 2,
+      "visibleFrame": {
+        "height": 945,
+        "width": 1512,
+        "x": 0,
+        "y": 37
+      }
+    },
+    {
+      "frame": {
+        "height": 1440,
+        "width": 2560,
+        "x": 1512,
+        "y": -200
+      },
+      "id": "9A1F0C2E-0000-4000-8000-000000000002",
+      "isMain": false,
+      "name": "DELL U2720Q",
+      "scale": 2,
+      "visibleFrame": {
+        "height": 1440,
+        "width": 2560,
+        "x": 1512,
+        "y": -200
+      }
+    }
+  ],
+  "macspaceVersion": "0.1.0",
+  "schemaVersion": 1
+}
