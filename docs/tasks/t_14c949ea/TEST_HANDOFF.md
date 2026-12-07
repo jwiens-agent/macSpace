@@ -1,7 +1,7 @@
 # T9 Restore executor and report: test handoff
 
 Card: t_14c949ea. Branch `feat/t9-restore-executor` (local worktree branch `wt/t_14c949ea`). PR #13 (draft).
-CI evidence: run 47934584267 on head e73bea5 (lint, purity, build with no warnings, test, install smoke all green; 221 tests, 0 failures, of which 23 are the new `RestoreExecutorTests`).
+CI evidence (round 1 fix): run 47937385504 on head 56afc00 (earlier: run 47934584267 on head e73bea5 (lint, purity, build with no warnings, test, install smoke all green; 225 tests, 0 failures, of which 27 are the new `RestoreExecutorTests`).
 
 ## Setup
 
@@ -12,12 +12,12 @@ gh pr view 13 --json headRefOid          # must equal your local HEAD
 gh run list --branch feat/t9-restore-executor --limit 3
 gh run view 47934584267 --log > /tmp/ci.log
 grep -E "RestoreExecutorTests.*(passed|failed)" /tmp/ci.log
-grep -E "Executed [0-9]+ tests" /tmp/ci.log | tail -1     # expect: Executed 221 tests, with 0 failures
+grep -E "Executed [0-9]+ tests" /tmp/ci.log | tail -1     # expect: Executed 225 tests, with 0 failures
 ```
 
 Docs-only commits follow e73bea5; run 47935176889 on head c461192 (the docs commit) is also green. Check with `git diff --name-only e73bea5 HEAD`: only `docs/tasks/t_14c949ea/` files.
 
-On a Mac with Xcode: `swift test --filter RestoreExecutorTests` (expect 23 tests, 0 failures) and `swift test` (expect 221).
+On a Mac with Xcode: `swift test --filter RestoreExecutorTests` (expect 27 tests, 0 failures) and `swift test` (expect 225).
 
 ## Files changed (only the T9 files plus docs)
 
@@ -89,6 +89,6 @@ Sections with no entries are left out. The last line is `Result: complete` when 
 ## Full suite
 
 ```sh
-swift test      # on macOS: Executed 221 tests, with 0 failures
+swift test      # on macOS: Executed 225 tests, with 0 failures
 ```
-Before T9 the total was 198 (221 minus 23).
+Before T9 the total was 198 (225 minus 27).

@@ -13,8 +13,8 @@ Decision from the architect that is implemented: a hidden app that still has to 
 The task has no user-visible command. To see the proof:
 
 1. Open the pull request (PR #13, draft) and its checks, or run `gh run view 47934584267` .
-2. The `ci` job must be green. In the `Test` step log, look for `Executed 221 tests, with 0 failures` (198 before, plus 23 new in `RestoreExecutorTests`).
-3. On a Mac with Xcode you can run `swift test --filter RestoreExecutorTests`; expect 23 tests passing.
+2. The `ci` job must be green. In the `Test` step log, look for `Executed 225 tests, with 0 failures` (198 before, plus 27 new in `RestoreExecutorTests`).
+3. On a Mac with Xcode you can run `swift test --filter RestoreExecutorTests`; expect 27 tests passing.
 
 ## Manual checks
 
