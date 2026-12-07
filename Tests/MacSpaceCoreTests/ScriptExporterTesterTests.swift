@@ -25,7 +25,8 @@ final class ScriptExporterTesterTests: XCTestCase {
         for name in names {
             for format in ExportFormat.allCases {
                 let script = ScriptExporter.generate(layout: try load(name), name: name, format: format)
-                XCTAssertEqual(script.components(separatedBy: "whose name is").count - 1, 0, "\(name) \(format.rawValue)")
+                let hits = script.components(separatedBy: "whose name is").count - 1
+                XCTAssertEqual(hits, 0, "\(name) \(format.rawValue)")
             }
         }
     }
@@ -45,19 +46,21 @@ final class ScriptExporterTesterTests: XCTestCase {
     }
 
     func testPathOnlyAppAmongBundleIdAppsStillPlacesTheOthers() {
+        let oldWindow = LayoutBuilder.window("w", x: 1, y: 2, width: 300, height: 200, order: 0)
+        let safariWindow = LayoutBuilder.window("w", x: 10, y: 20, width: 300, height: 200, order: 0)
         let layout = LayoutBuilder.singleDisplay()
-            .app("Old \"App\"", bundlePath: "/Applications/Old.app",
-                 windows: [LayoutBuilder.window("w", x: 1, y: 2, width: 300, height: 200, order: 0)])
-            .app("Safari", bundleId: "com.apple.Safari", bundlePath: "/Applications/Safari.app",
-                 windows: [LayoutBuilder.window("w", x: 10, y: 20, width: 300, height: 200, order: 0)])
+            .app("Old \"App\"", bundlePath: "/Applications/Old.app", windows: [oldWindow])
+            .app(
+                "Safari", bundleId: "com.apple.Safari", bundlePath: "/Applications/Safari.app",
+                windows: [safariWindow]
+            )
             .build()
         for format in ExportFormat.allCases {
             let script = ScriptExporter.generate(layout: layout, name: "mixed", format: format)
             XCTAssertFalse(script.contains("whose name is"), format.rawValue)
             XCTAssertTrue(script.contains("whose bundle identifier is \"com.apple.Safari\""), format.rawValue)
             XCTAssertTrue(script.contains("has no bundle identifier; windows not placed"), format.rawValue)
-            XCTAssertEqual(script.components(separatedBy: "set position").count - 1,
-                           script.components(separatedBy: "set position").count - 1)
+            XCTAssertTrue(script.contains("set position"), format.rawValue)
         }
     }
 }
