@@ -67,7 +67,7 @@ final class CLIFrameworkTests: XCTestCase {
 
     func testStubCommandsExitOneAndSayNotImplementedOnStderr() throws {
         let harness = try CLIHarness()
-        for arguments in [["save", "x"], ["restore", "x"], ["export", "x"]] {
+        for arguments in [["save", "x"], ["restore", "x"]] {
             let result = harness.run(arguments)
             XCTAssertEqual(result.code, 1, arguments.joined(separator: " "))
             XCTAssertEqual(result.out, "")
