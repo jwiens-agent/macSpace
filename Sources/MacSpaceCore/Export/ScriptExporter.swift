@@ -8,7 +8,8 @@ public enum ExportFormat: String, CaseIterable, Equatable {
 /// Turns a layout into a standalone script (SPEC Export, PLAN 4.6, D12, D13). Pure: no file or process access.
 ///
 /// Both formats share one AppleScript body that places windows through System Events. Apps are only ever
-/// addressed by bundle identifier (`first process whose bundle identifier is "<id>"`), never with
+/// addressed by bundle identifier (`first process whose bundle identifier is "<id>"`; an app without one is
+/// launched but not placed), never with
 /// `tell application "<App>"`, so `osacompile` succeeds on machines where the app is not installed.
 public enum ScriptExporter {
     /// Seconds the script waits for launched apps to show their windows (one overall deadline).
@@ -63,6 +64,7 @@ public enum ScriptExporter {
             "- Windows are matched by order per app, not by title.",
             "- Needs Accessibility and Automation (System Events) permission for the app that runs this script.",
             "- Apps that are not installed are skipped.",
+            "- Apps saved without a bundle identifier are launched but their windows are not placed.",
             "- Spaces are not handled.",
             "- Minimized, full-screen and hidden states and the stacking order are best effort.",
         ]
@@ -126,18 +128,18 @@ public enum ScriptExporter {
         return lines
     }
 
-    /// The System Events lookup for an app: by bundle id, or by name for the rare entry saved without one.
-    private static func process(_ app: AppEntry) -> String {
-        if let id = app.bundleId {
-            return "first process whose bundle identifier is \(ScriptQuoting.appleScript(id))"
-        }
-        return "first process whose name is \(ScriptQuoting.appleScript(app.name))"
-    }
-
     private static func place(_ app: AppEntry) -> [String] {
-        let windows = app.windows.sorted { $0.order < $1.order }
-        let lookup = process(app)
         var lines = ["-- \(ScriptQuoting.comment(app.name))"]
+        // D12: windows are placed by bundle identifier only. Without one there is no safe way to find the
+        // process (another app may share the display name), so the app is launched but not placed.
+        guard let id = app.bundleId else {
+            let message = "macspace: \(app.name) has no bundle identifier; windows not placed"
+            lines.append("-- no bundle identifier: windows not placed")
+            lines.append("log \(ScriptQuoting.appleScript(message))")
+            return lines
+        }
+        let windows = app.windows.sorted { $0.order < $1.order }
+        let lookup = "first process whose bundle identifier is \(ScriptQuoting.appleScript(id))"
         lines += [
             "tell application \"System Events\"",
             "    repeat",

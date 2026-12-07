@@ -145,7 +145,7 @@ final class ScriptExporterTests: XCTestCase {
             script.contains("do shell script \"/usr/bin/open -g -a \" & quoted form of \"/Applications/Safari.app\""))
     }
 
-    func testAppWithoutBundleIdIsLaunchedByPathAndFoundByName() {
+    func testAppWithoutBundleIdIsLaunchedByPathButNotPlaced() {
         let layout = LayoutBuilder.singleDisplay()
             .app(
                 "Old App", bundlePath: "/Applications/Old.app",
@@ -155,7 +155,28 @@ final class ScriptExporterTests: XCTestCase {
         let zsh = ScriptExporter.generate(layout: layout, name: "x", format: .zsh)
         XCTAssertTrue(zsh.contains("open -g -a '/Applications/Old.app' 2>/dev/null \\\n    || print -u2 -r --"))
         XCTAssertFalse(zsh.contains("open -g -b"))
-        XCTAssertTrue(zsh.contains("first process whose name is \"Old App\""))
+        let script = ScriptExporter.generate(layout: layout, name: "x", format: .applescript)
+        XCTAssertTrue(
+            script.contains("do shell script \"/usr/bin/open -g -a \" & quoted form of \"/Applications/Old.app\""))
+        for (format, text) in [(ExportFormat.zsh, zsh), (.applescript, script)] {
+            XCTAssertTrue(
+                text.contains("log \"macspace: Old App has no bundle identifier; windows not placed\""),
+                format.rawValue)
+            XCTAssertFalse(text.contains("whose name is"), format.rawValue)
+            XCTAssertFalse(text.contains("set position"), format.rawValue)
+            XCTAssertFalse(text.contains("repeat"), format.rawValue)
+            XCTAssertFalse(text.contains("tell application \"System Events\""), format.rawValue)
+        }
+    }
+
+    func testNoValidFixtureGeneratesLookupByName() throws {
+        for url in try fixtureURLs() {
+            let name = url.deletingPathExtension().lastPathComponent
+            for format in ExportFormat.allCases {
+                let script = ScriptExporter.generate(layout: try loadFixture(name), name: name, format: format)
+                XCTAssertFalse(script.contains("whose name is"), "\(name) \(format.rawValue)")
+            }
+        }
     }
 
     // MARK: AC4: header
@@ -172,6 +193,7 @@ final class ScriptExporterTests: XCTestCase {
                 "matched by order per app, not by title",
                 "Accessibility and Automation (System Events) permission",
                 "not installed are skipped",
+                "Apps saved without a bundle identifier are launched but their windows are not placed.",
                 "Spaces are not handled",
                 "Minimized, full-screen and hidden states and the stacking order are best effort",
             ] {
@@ -267,6 +289,30 @@ final class ScriptExporterTests: XCTestCase {
         XCTAssertEqual(zsh.components(separatedBy: "\n").filter { $0 == "MACSPACE_APPLESCRIPT" }.count, 1)
     }
 
+    func testHostileCommentsFixtureKeepsEveryTitleInsideComments() throws {
+        let layout = try loadFixture("hostile-comments")
+        for format in ExportFormat.allCases {
+            let script = ScriptExporter.generate(layout: layout, name: "hostile-comments", format: format)
+            // The continuation character only survives inside quoted strings, never in a comment.
+            for line in script.components(separatedBy: "\n") {
+                let trimmed = line.trimmingCharacters(in: .whitespaces)
+                if trimmed.hasPrefix("#") || trimmed.hasPrefix("--") {
+                    XCTAssertFalse(line.contains("\u{AC}"), line)
+                }
+            }
+            XCTAssertFalse(script.contains("whose name is"), format.rawValue)
+            // The injected delimiter line and command only ever appear inside a comment line.
+            for line in script.components(separatedBy: "\n") where line.contains("touch /tmp/pwned") {
+                let trimmed = line.trimmingCharacters(in: .whitespaces)
+                XCTAssertTrue(trimmed.hasPrefix("#") || trimmed.hasPrefix("--"), line)
+            }
+            XCTAssertTrue(script.contains("(*"), format.rawValue)
+            XCTAssertTrue(script.contains("*)"), format.rawValue)
+        }
+        let zsh = ScriptExporter.generate(layout: layout, name: "hostile-comments", format: .zsh)
+        XCTAssertEqual(zsh.components(separatedBy: "\n").filter { $0 == "MACSPACE_APPLESCRIPT" }.count, 1)
+    }
+
     func testGenerationIsDeterministic() throws {
         let layout = try loadFixture("two-displays")
         for format in ExportFormat.allCases {
@@ -309,6 +355,11 @@ final class ScriptExporterTests: XCTestCase {
         XCTAssertEqual(ScriptQuoting.comment("keep $ ` ' \" \\ 😀"), "keep $ ` ' \" \\ 😀")
     }
 
+    func testCommentTextDropsTheAppleScriptContinuationCharacter() {
+        XCTAssertEqual(ScriptQuoting.comment("title\u{AC}"), "title")
+        XCTAssertEqual(ScriptQuoting.comment("a\u{AC}b\u{AC}\u{AC}"), "ab")
+    }
+
     // MARK: AC6: golden
 
     func testGoldenZsh() {
@@ -325,6 +376,7 @@ final class ScriptExporterTests: XCTestCase {
             # - Windows are matched by order per app, not by title.
             # - Needs Accessibility and Automation (System Events) permission for the app that runs this script.
             # - Apps that are not installed are skipped.
+            # - Apps saved without a bundle identifier are launched but their windows are not placed.
             # - Spaces are not handled.
             # - Minimized, full-screen and hidden states and the stacking order are best effort.
 
@@ -404,6 +456,7 @@ final class ScriptExporterTests: XCTestCase {
             -- - Windows are matched by order per app, not by title.
             -- - Needs Accessibility and Automation (System Events) permission for the app that runs this script.
             -- - Apps that are not installed are skipped.
+            -- - Apps saved without a bundle identifier are launched but their windows are not placed.
             -- - Spaces are not handled.
             -- - Minimized, full-screen and hidden states and the stacking order are best effort.
 

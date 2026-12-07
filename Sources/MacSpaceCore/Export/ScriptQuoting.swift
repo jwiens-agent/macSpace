@@ -31,10 +31,11 @@ public enum ScriptQuoting {
     }
 
     /// Text for a comment line (`#` or `--`): control characters and line breaks are removed, so a title can
-    /// never end the comment or start a new line of code.
+    /// never end the comment or start a new line of code. The AppleScript line-continuation character `¬`
+    /// (U+00AC) is removed too, so it cannot join a comment to the next line.
     public static func comment(_ text: String) -> String {
         var result = String.UnicodeScalarView()
-        for scalar in text.unicodeScalars where !isControl(scalar) {
+        for scalar in text.unicodeScalars where !isControl(scalar) && scalar.value != 0xAC {
             result.append(scalar)
         }
         return String(result)
