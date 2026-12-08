@@ -12,7 +12,7 @@ public final class AXWindowSystem: WindowSystem {
     /// still cost this long for each attribute read (PLAN section 8; see the owner checklist).
     static let messagingTimeout: Float = 1.0
 
-    private var elements: [WindowRef: AXUIElement] = [:]
+    private var elements: [MacSpaceCore.WindowRef: AXUIElement] = [:]
     private var nextRaw = 1
 
     public init() {}
@@ -40,7 +40,7 @@ public final class AXWindowSystem: WindowSystem {
         }
     }
 
-    public func frame(of window: WindowRef) throws -> Rect {
+    public func frame(of window: MacSpaceCore.WindowRef) throws -> Rect {
         guard let element = elements[window] else { throw SystemError.windowGone(window) }
         let (position, positionError) = read(element, kAXPositionAttribute)
         guard positionError == .success else { throw Self.map(positionError, window: window) }
@@ -52,23 +52,23 @@ public final class AXWindowSystem: WindowSystem {
         return Self.rect(origin: origin, size: extent)
     }
 
-    public func setPosition(_ window: WindowRef, x: Double, y: Double) throws {
+    public func setPosition(_ window: MacSpaceCore.WindowRef, x: Double, y: Double) throws {
         throw SystemError.notImplemented("setPosition is added in T14")
     }
 
-    public func setSize(_ window: WindowRef, width: Double, height: Double) throws {
+    public func setSize(_ window: MacSpaceCore.WindowRef, width: Double, height: Double) throws {
         throw SystemError.notImplemented("setSize is added in T14")
     }
 
-    public func setMinimized(_ window: WindowRef, _ value: Bool) throws {
+    public func setMinimized(_ window: MacSpaceCore.WindowRef, _ value: Bool) throws {
         throw SystemError.notImplemented("setMinimized is added in T14")
     }
 
-    public func setFullScreen(_ window: WindowRef, _ value: Bool) throws {
+    public func setFullScreen(_ window: MacSpaceCore.WindowRef, _ value: Bool) throws {
         throw SystemError.notImplemented("setFullScreen is added in T14")
     }
 
-    public func raise(_ window: WindowRef) throws {
+    public func raise(_ window: MacSpaceCore.WindowRef) throws {
         throw SystemError.notImplemented("raise is added in T14")
     }
 
@@ -80,7 +80,7 @@ public final class AXWindowSystem: WindowSystem {
         guard let origin = Self.point(read(element, kAXPositionAttribute).value),
             let extent = Self.size(read(element, kAXSizeAttribute).value)
         else { return nil }
-        let ref = WindowRef(raw: nextRaw)
+        let ref = MacSpaceCore.WindowRef(raw: nextRaw)
         nextRaw += 1
         elements[ref] = element
         return LiveWindow(
@@ -118,7 +118,11 @@ public final class AXWindowSystem: WindowSystem {
     }
 
     /// Error mapping: Accessibility disabled is a permission problem; a dead element is a gone app or window.
-    private static func map(_ error: AXError, pid: Int32? = nil, window: WindowRef? = nil) -> SystemError {
+    private static func map(
+        _ error: AXError,
+        pid: Int32? = nil,
+        window: MacSpaceCore.WindowRef? = nil
+    ) -> SystemError {
         switch error {
         case .apiDisabled:
             return .permissionDenied
