@@ -415,7 +415,7 @@ Parallel waves (no two tasks in a wave share a file):
   - `Sources/MacSpaceCore/Version.swift` (`MacSpaceVersion`, section 3). One placeholder file per other library target.
   - `MacSpaceCLI`: a minimal `MacSpaceCommand` root (`commandName: "macspace"`, `version: MacSpaceVersion.current`, no subcommands yet) and a minimal `CLIRunner.run(_:env:)` that implements the exit-code mapping for help, version and parse errors (section 3). `CLIEnvironment` may be a placeholder struct in T1; T10 completes it.
   - `Sources/macspace/main.swift`: calls `CLIRunner.run(Array(CommandLine.arguments.dropFirst()), …)` and exits with its code.
-  - `Makefile`: `build`, `test`, `install`, `uninstall`, `clean` per D15 (`install` copies `.build/release/macspace` with `install -m 755`, creating `$(PREFIX)/bin`, and builds release first if the binary is missing).
+  - `Makefile`: `build`, `test`, `install`, `uninstall`, `clean` per D15 (`install` copies `.build/release/macspace` with `install -m 755`, creating `$(PREFIX)/bin`; `install` depends on `build` (always runs an incremental `swift build -c release` first, so it never installs a stale binary)).
   - `.swift-format` (4-space indent, line length 120), `.gitignore` (`.build/`, `.swiftpm/`, `*.xcodeproj`, `.DS_Store`).
   - `.github/workflows/ci.yml` per section 7, steps 1–8.
   - `README.md`: a short description, plus a Build and Install section (section 6 commands).
