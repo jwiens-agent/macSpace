@@ -70,6 +70,33 @@ macspace --version
 - macspace never shows a permission prompt itself; it only checks and reports. See [docs/OWNER_GUIDE.md](docs/OWNER_GUIDE.md) for details and the Mac checklist.
 - If the Mac reports a snapshot that is not a valid layout (for example no display, or an app with no bundle id and no path), `save` prints `cannot save: …` and exits 1 without writing anything.
 
+## Export
+
+```sh
+macspace export <name>                                  # zsh script on stdout
+macspace export <name> --format applescript             # AppleScript on stdout
+macspace export <name> --output ~/work.zsh              # write a file (zsh files are made executable, 0755)
+```
+
+`export` turns a saved layout into a standalone script that needs only `zsh`, `open` and `osascript`, so it runs without macspace installed.
+The default format is `zsh`; `--output` prints `Wrote <path>`. An unknown `--format` or an unwritable `--output` exits 1, a missing or invalid layout exits 3.
+To try it without saving a layout, point `MACSPACE_LAYOUTS_DIR` at a directory of layout files, for example `MACSPACE_LAYOUTS_DIR=Tests/MacSpaceCoreTests/Fixtures/layouts/valid macspace export two-displays`.
+
+What the script does: it launches every app with `open -g -b '<bundle id>'` (falling back to `open -g -a '<path>'`, and printing a message if both fail), waits for each app to show as many windows as were saved (one shared 20-second budget for the whole script, not per app),
+then sets each window's position, size and position again through System Events, and finally the minimized, full-screen and hidden states.
+Apps are addressed only by bundle identifier. Apps saved without a bundle identifier are launched but their windows are not placed. An app that fails to launch, or a window that never appears, can make the script wait the full 20 seconds before it places the rest. Every step is wrapped in `try`, so one failure does not stop the rest.
+The `zsh` script embeds the AppleScript in a quoted heredoc; the AppleScript export is the same code plus the launch step.
+
+Limitations (also written as a comment at the top of every script):
+
+- No display remapping: the saved absolute frames are used as they are.
+- Windows are matched by order per app, not by title.
+- The app that runs the script (Terminal, or Script Editor) needs Accessibility and Automation (System Events) permission.
+- Apps that are not installed are skipped.
+- Apps saved without a bundle identifier are launched but their windows are not placed.
+- Spaces are not handled.
+- Minimized, full-screen and hidden states and the stacking order are best effort.
+
 ## Continuous integration
 
 GitHub Actions (`.github/workflows/ci.yml`, one job named `ci` on `macos-15`) runs on pull requests.

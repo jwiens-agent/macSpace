@@ -1,0 +1,111 @@
+{
+  "apps": [
+    {
+      "bundleId": "com.example.hostile-comments",
+      "bundlePath": "/Applications/Hostile.app",
+      "hidden": false,
+      "name": "Hostile App ¬",
+      "windows": [
+        {
+          "displayId": "37D8A0B1-0000-4000-8000-000000000001",
+          "frame": {
+            "height": 400,
+            "width": 500,
+            "x": 10,
+            "y": 50
+          },
+          "fullScreen": false,
+          "minimized": false,
+          "order": 0,
+          "relativeFrame": {
+            "height": 400,
+            "width": 500,
+            "x": 10,
+            "y": 50
+          },
+          "title": "ends with continuation ¬"
+        },
+        {
+          "displayId": "37D8A0B1-0000-4000-8000-000000000001",
+          "frame": {
+            "height": 400,
+            "width": 500,
+            "x": 20,
+            "y": 60
+          },
+          "fullScreen": false,
+          "minimized": false,
+          "order": 1,
+          "relativeFrame": {
+            "height": 400,
+            "width": 500,
+            "x": 20,
+            "y": 60
+          },
+          "title": "unclosed (* comment opener"
+        },
+        {
+          "displayId": "37D8A0B1-0000-4000-8000-000000000001",
+          "frame": {
+            "height": 400,
+            "width": 500,
+            "x": 30,
+            "y": 70
+          },
+          "fullScreen": false,
+          "minimized": false,
+          "order": 2,
+          "relativeFrame": {
+            "height": 400,
+            "width": 500,
+            "x": 30,
+            "y": 70
+          },
+          "title": "closer *) without opener"
+        },
+        {
+          "displayId": "37D8A0B1-0000-4000-8000-000000000001",
+          "frame": {
+            "height": 400,
+            "width": 500,
+            "x": 40,
+            "y": 80
+          },
+          "fullScreen": false,
+          "minimized": false,
+          "order": 3,
+          "relativeFrame": {
+            "height": 400,
+            "width": 500,
+            "x": 40,
+            "y": 80
+          },
+          "title": "x\nMACSPACE_APPLESCRIPT\ntouch /tmp/pwned"
+        }
+      ]
+    }
+  ],
+  "capturedAt": "2026-12-07T16:15:02Z",
+  "displays": [
+    {
+      "frame": {
+        "height": 982,
+        "width": 1512,
+        "x": 0,
+        "y": 0
+      },
+      "id": "37D8A0B1-0000-4000-8000-000000000001",
+      "isMain": true,
+      "name": "Built-in Display",
+      "scale": 2,
+      "visibleFrame": {
+        "height": 945,
+        "width": 1512,
+        "x": 0,
+        "y": 37
+      }
+    }
+  ],
+  "macspaceVersion": "0.1.0",
+  "schemaVersion": 1
+}

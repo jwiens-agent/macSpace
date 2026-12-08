@@ -5,7 +5,7 @@ import XCTest
 final class LayoutCodecTests: XCTestCase {
     private static let validNames = [
         "two-displays", "single-display", "hidden-minimized-fullscreen", "untitled-and-duplicate-titles",
-        "hostile-strings", "no-windows-app", "unknown-keys",
+        "hostile-strings", "no-windows-app", "unknown-keys", "hostile-comments",
     ]
 
     private func fixture(_ kind: String, _ name: String) throws -> Data {

@@ -68,3 +68,6 @@ jobs:
         run: |
           make install PREFIX="$RUNNER_TEMP/inst"
           "$RUNNER_TEMP/inst/bin/macspace" --version
+
+      - name: Export check (zsh -n and osacompile for every valid fixture)
+        run: scripts/check-export.sh "$RUNNER_TEMP/inst/bin/macspace"
