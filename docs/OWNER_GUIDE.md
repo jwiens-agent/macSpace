@@ -157,14 +157,16 @@ Commands are typed in Terminal exactly as shown. `echo "exit=$?"` prints the exi
 
 ### I. Wall-clock check with an unresponsive app
 
-macspace asks each app with a 1 second limit per request, but one unresponsive app can still cost that for several
-requests. This step shows how much.
+Each Accessibility request to an app or one of its windows waits at most 1 second. That is a per-request limit, not
+a deadline for the whole `save`, so an unresponsive app can still cost that for several requests. This step shows how
+much. A fully frozen app times out on its first request, its window list, so steps 18-20 save it with no windows;
+they do not test a window that freezes later.
 
 18. Open TextEdit. In Terminal run `pgrep -x TextEdit` and note the number (the pid).
 19. Freeze it: `kill -STOP <pid>`. (TextEdit now ignores clicks.)
 20. Run `time macspace save t13-frozen; echo "exit=$?"`.
     Expect: it finishes, `exit=0`. Write down the `real` time. A few seconds is fine; more than about 10 seconds is a
-    problem, report it. Frozen TextEdit may have no windows or only some in the file.
+    problem, report it. Frozen TextEdit is saved with no windows.
 21. Unfreeze it: `kill -CONT <pid>`. Then clean up with step 23.
 
 ### J. Clean up

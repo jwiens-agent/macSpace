@@ -8,8 +8,9 @@ import MacSpaceCore
 /// Window titles come from Accessibility and z-order from `CGWindowListCopyWindowInfo`, reading only pid, layer
 /// and bounds, so no Screen Recording permission is needed (PLAN D7). No private APIs (PLAN D8).
 public final class AXWindowSystem: WindowSystem {
-    /// Per-app limit for one Accessibility call. It does not bound the whole capture: an unresponsive app can
-    /// still cost this long for each attribute read (PLAN section 8; see the owner checklist).
+    /// Limit for one Accessibility message. It applies per message, to the app element and to every registered
+    /// window element. It does not bound the whole capture: an unresponsive app can still cost this long for
+    /// each request (PLAN section 8; see the owner checklist).
     static let messagingTimeout: Float = 1.0
 
     private var elements: [MacSpaceCore.WindowRef: AXUIElement] = [:]
@@ -77,6 +78,7 @@ public final class AXWindowSystem: WindowSystem {
     /// Decodes one window element. A window whose position or size cannot be read has no frame to record, so it is
     /// left out; nothing is invented for it.
     private func liveWindow(_ element: AXUIElement) -> LiveWindow? {
+        _ = AXUIElementSetMessagingTimeout(element, Self.messagingTimeout)
         guard let origin = Self.point(read(element, kAXPositionAttribute).value),
             let extent = Self.size(read(element, kAXSizeAttribute).value)
         else { return nil }
