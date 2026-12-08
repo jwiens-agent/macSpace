@@ -28,5 +28,9 @@ let package = Package(
             name: "MacSpaceCLITests",
             dependencies: ["MacSpaceCLI", "MacSpaceCore", "MacSpaceTestSupport"]
         ),
+        .testTarget(
+            name: "MacSpaceSystemTests",
+            dependencies: ["MacSpaceSystem", "MacSpaceCore"]
+        ),
     ]
 )
