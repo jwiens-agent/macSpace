@@ -42,7 +42,7 @@ It needs 2 monitors and takes about 15 minutes. Please post the filled table as 
 8. `README.md`: new Permissions section.
 
 ## Known limits, and what was not tested
-- **Not tested on a real Mac by the team.** The code compiles and the 264 tests pass on the macOS CI runner, but no one has
+- **Not tested on a real Mac by the team.** The code compiles and the 301 tests pass (merged head db9621b) on the macOS CI runner, but no one has
   run the live reads. That is your checklist. If a macOS API behaves differently than expected, the checklist is where it shows.
 - A window whose position or size macOS will not report is skipped (nothing is made up for it).
 - Full-screen windows live on their own Space and may be missing from a capture unless that Space is active.

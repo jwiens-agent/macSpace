@@ -31,7 +31,7 @@ Expected: job `ci` green; `Purity check passed`; `No warnings in Sources or Test
 change only `README.md` and `docs/**`, which CI skips by design (`paths-ignore`). Confirm with
 `git diff --name-only bffa7c9 HEAD` (only `README.md` and `docs/...`).
 
-Full suite locally on a Mac (optional): `swift test` -> 264 tests, 0 failures (257 existing + 7 new in
+Full suite locally on a Mac (optional): `swift test` -> 301 tests on the merged head db9621b (run 47954168554), 0 failures (264 pre-merge: 257 existing + 7 new in
 `MacSpaceSystemTests`).
 
 ## Code review cases (PLAN T13 build line, API by API)
