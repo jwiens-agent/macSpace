@@ -9,8 +9,7 @@ build:
 test:
 	swift test
 
-install:
-	@test -x $(BINARY) || $(MAKE) build
+install: build
 	install -d "$(PREFIX)/bin"
 	install -m 755 $(BINARY) "$(PREFIX)/bin/macspace"
 

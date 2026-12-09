@@ -1,0 +1,20 @@
+ci	Build (fail on warnings in our code)	2026-12-08T00:43:27.8175270Z [16/30] Compiling MacSpaceCore ScriptExporter.swift
+ci	Build (fail on warnings in our code)	2026-12-08T00:43:33.1210070Z [56/79] Compiling MacSpaceCLITests ExportCommandTests.swift
+ci	Build (fail on warnings in our code)	2026-12-08T00:43:35.7514920Z [80/85] Compiling MacSpaceCoreTests ScriptExporterTesterTests.swift
+ci	Build (fail on warnings in our code)	2026-12-08T00:43:35.7515870Z [81/85] Compiling MacSpaceCoreTests ScriptExporterTests.swift
+ci	Build (fail on warnings in our code)	2026-12-08T00:43:35.7516650Z [82/85] Compiling MacSpaceCoreTests SmokeTests.swift
+ci	Test	2026-12-08T00:43:39.9361950Z 	 Executed 12 tests, with 0 failures (0 unexpected) in 0.046 (0.048) seconds
+ci	Test	2026-12-08T00:43:39.9455790Z 	 Executed 27 tests, with 0 failures (0 unexpected) in 0.015 (0.017) seconds
+ci	Test	2026-12-08T00:43:39.9509610Z 	 Executed 9 tests, with 0 failures (0 unexpected) in 0.040 (0.041) seconds
+ci	Test	2026-12-08T00:43:39.9552040Z 	 Executed 15 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+ci	Test	2026-12-08T00:43:39.9552440Z Test Suite 'ExportCommandTests' started at 2026-12-08 00:43:39.879.
+ci	Test	2026-12-08T00:43:39.9552910Z Test Case '-[MacSpaceCLITests.ExportCommandTests testAppleScriptFormatOnStdout]' started.
+ci	Test	2026-12-08T00:43:39.9553600Z Test Case '-[MacSpaceCLITests.ExportCommandTests testAppleScriptFormatOnStdout]' passed (0.010 seconds).
+ci	Test	2026-12-08T00:43:39.9554820Z Test Case '-[MacSpaceCLITests.ExportCommandTests testDefaultFormatIsZshOnStdout]' started.
+ci	Test	2026-12-08T00:43:39.9556890Z Test Case '-[MacSpaceCLITests.ExportCommandTests testDefaultFormatIsZshOnStdout]' passed (0.004 seconds).
+ci	Test	2026-12-08T00:43:39.9558360Z Test Case '-[MacSpaceCLITests.ExportCommandTests testExplicitZshFormat]' started.
+ci	Test	2026-12-08T00:43:39.9559730Z Test Case '-[MacSpaceCLITests.ExportCommandTests testExplicitZshFormat]' passed (0.006 seconds).
+ci	Test	2026-12-08T00:43:39.9561330Z Test Case '-[MacSpaceCLITests.ExportCommandTests testExportNeedsNoAccessibilityPermission]' started.
+ci	Test	2026-12-08T00:43:39.9563090Z Test Case '-[MacSpaceCLITests.ExportCommandTests testExportNeedsNoAccessibilityPermission]' passed (0.006 seconds).
+ci	Test	2026-12-08T00:43:39.9564680Z Test Case '-[MacSpaceCLITests.ExportCommandTests testInvalidNameExitsOne]' started.
+ci	Test	2026-12-08T00:43:39.9566100Z Test Case '-[MacSpaceCLITests.ExportCommandTests testInvalidNameExitsOne]' passed (0.006 seconds).

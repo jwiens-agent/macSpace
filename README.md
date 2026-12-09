@@ -46,7 +46,7 @@ macspace --version
 - `restore <name>` needs Accessibility (exit 2) and a readable layout (exit 3). It launches saved apps that are not running, waits for their windows, then moves each window to its saved frame, applies minimized, full-screen and hidden state, and restores the front-to-back order. It prints a summary and exits 0, or 4 if an app was not found, a window could not be matched or placed, or an operation failed.
   - `--dry-run` prints the plan (display mapping, each app's status, the numbered action list) and changes nothing: no launch, no window change. It exits 0. The real `restore` carries out exactly the planned actions.
   - `--timeout <seconds>` (a number above 0, default 20) is how long to wait for launched apps to show their windows. Anything else is a usage error (exit 1).
-- Until the live system layer exists (tasks T13 and T14), `save` and `restore` run against a placeholder that reports Accessibility as not granted, so on a real Mac they print the Accessibility message and exit 2. The commands are fully exercised by the tests, which use fakes.
+- `save` and `doctor` use the live macOS layer (T13): displays, running apps, window titles, positions, sizes, flags and stacking order are read from the real system. The write side that `restore` needs (moving windows, launching apps) arrives in T14, so a real `restore` does not move windows yet; `restore --dry-run` works. The step-by-step check for a real Mac is Checklist T13 in [docs/OWNER_GUIDE.md](docs/OWNER_GUIDE.md).
 - `list` prints `No layouts saved.` for an empty store and shows a damaged or too-new file as `(invalid: <reason>)`.
 - `doctor` checks Accessibility (needed to read and move windows), says Screen Recording is not required, and prints the Automation state for System Events (needed only for exported scripts and `--contents`). The permissions belong to the terminal app you run macspace from, not to `macspace`.
 - Layouts are JSON files in `~/Library/Application Support/macSpace/layouts`. Setting `MACSPACE_LAYOUTS_DIR` uses another directory (a testing aid).
@@ -61,6 +61,14 @@ macspace --version
 | 2 | Accessibility permission is missing (`save`, `restore`, `doctor`) |
 | 3 | A layout was not found, cannot be read, is malformed, has a newer or unknown schema, or is invalid |
 | 4 | `restore` could not do everything (an app not found, a window unmatched, or a window operation failed) |
+
+## Permissions
+
+- **Accessibility** is required for `save`, `restore` and `doctor`. It belongs to the terminal app you run macspace from (System Settings → Privacy & Security → Accessibility). Quit and reopen the terminal app after enabling it.
+- **Screen Recording is not required.** Window titles come from Accessibility and the stacking order from window positions only.
+- **Automation (System Events)** is only for exported scripts and later features. `doctor` reports its state.
+- macspace never shows a permission prompt itself; it only checks and reports. See [docs/OWNER_GUIDE.md](docs/OWNER_GUIDE.md) for details and the Mac checklist.
+- If the Mac reports a snapshot that is not a valid layout (for example no display, or an app with no bundle id and no path), `save` prints `cannot save: …` and exits 1 without writing anything.
 
 ## Export
 
